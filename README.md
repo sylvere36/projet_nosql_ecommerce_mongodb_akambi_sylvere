@@ -2,7 +2,6 @@
 
 **Projet NoSQL — Base de données E-Commerce**  
 **Auteur** : Olouwashègun Sylvère AKAMBI  
-**INE** : ET5337424
 **SGBD choisi** : MongoDB 7.0 (famille Document)
 
 > Migration d'une base relationnelle e-commerce (6 tables) vers MongoDB avec dénormalisation, script Python et 10 requêtes optimisées.
@@ -40,17 +39,30 @@ git clone https://github.com/sylvere36/projet_nosql_ecommerce_mongodb_akambi_syl
 cd projet_nosql_akambi_sylvere
 ```
 
-### 2. Démarrer MongoDB avec Docker
+### 2. Configurer les variables d'environnement
+
+Copier le modèle puis générer un mot de passe local unique :
 
 ```bash
-docker-compose up -d
+cp .env.example .env
+python -c "import secrets; print(secrets.token_hex(24))"
+```
+
+Reporter la valeur générée dans `MONGO_INITDB_ROOT_PASSWORD` et dans le mot de passe de `MONGO_URI` dans le fichier `.env`. Le format hexadécimal évite les caractères qui nécessitent un encodage spécial dans l'URI.
+
+Le fichier `.env` est ignoré par Git. **Ne le publiez jamais et ne réutilisez pas ces identifiants en production.**
+
+### 3. Démarrer MongoDB avec Docker
+
+```bash
+docker compose up -d
 ```
 
 Cela démarre :
-- **MongoDB 7.0** sur le port `27017` (user: `admin`, password: `admin123`)
-- **Mongo Express** (interface web) sur [http://localhost:8081](http://localhost:8081)
+- **MongoDB 7.0**, accessible uniquement depuis la machine locale sur le port `27017`.
+- **Mongo Express**, accessible localement sur [http://127.0.0.1:8081](http://127.0.0.1:8081).
 
-### 3. Créer l'environnement Python
+### 4. Créer l'environnement Python
 
 ```bash
 python3 -m venv venv
@@ -59,11 +71,18 @@ source venv/bin/activate        # macOS/Linux
 pip install -r requirements.txt
 ```
 
-### 4. Lancer la migration
+### 5. Charger la configuration et lancer la migration
 
 ```bash
+# macOS / Linux : charger les variables du fichier .env dans le shell
+set -a
+source .env
+set +a
+
 python migration.py
 ```
+
+Sous Windows PowerShell, chargez les variables du fichier `.env` dans la session avant de lancer les scripts, puis exécutez `python migration.py`.
 
 Sortie attendue :
 ```
@@ -81,7 +100,7 @@ Sortie attendue :
 ✅ Migration terminée avec succès !
 ```
 
-### 5. Exécuter les requêtes
+### 6. Exécuter les requêtes
 
 ```bash
 python queries.py
@@ -184,12 +203,7 @@ python migration.py
 python queries.py
 ```
 
-### Variables d'environnement (optionnel)
-
-```bash
-export MONGO_URI="mongodb://admin:admin123@localhost:27017/"
-export MONGO_DB="ecommerce"
-```
+Les scripts utilisent `MONGO_URI` et `MONGO_DB` depuis l'environnement. Chargez le fichier `.env` comme indiqué à l'étape 5 avant de les exécuter.
 
 ### Interface web Mongo Express
 
@@ -251,4 +265,4 @@ Le rapport complet est disponible dans [rapport.md](rapport.md) et couvre :
 
 ---
 
-**Bon courage pour la correction ! 🎓**
+**Projet de démonstration — MongoDB, modélisation documentaire et analyse de données.**
