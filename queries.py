@@ -3,7 +3,6 @@
  Requêtes MongoDB — Projet Base de données NoSQL
 =============================================================================
  Auteur  : Olouwashègun Sylvère AKAMBI
- INE    : ET5337424
  SGBD    : MongoDB 7.0 (famille Document)
  
  Description :
@@ -29,7 +28,12 @@ from capture import OutputCapture, save_output_as_image
 # Connexion
 # ═══════════════════════════════════════════════════════════════════════════
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:admin123@localhost:27017/")
+MONGO_URI = os.getenv("MONGO_URI")
+if not MONGO_URI:
+    raise SystemExit(
+        "MONGO_URI is missing. Copy .env.example to .env, configure it, "
+        "then export its variables before running this script."
+    )
 DATABASE_NAME = os.getenv("MONGO_DB", "ecommerce")
 
 client = MongoClient(MONGO_URI)
@@ -593,7 +597,7 @@ def run_all_queries() -> None:
     try:
         # Vérifier la connexion
         client.admin.command("ping")
-        print(f"\n  ✅ Connecté à MongoDB ({MONGO_URI})")
+        print("\n  ✅ Connecté à MongoDB")
         print(f"  📁 Base de données : {DATABASE_NAME}")
         
         # Statistiques de la base
@@ -604,7 +608,7 @@ def run_all_queries() -> None:
 
     except Exception as e:
         print(f"\n  ❌ Erreur de connexion : {e}")
-        print("  Assurez-vous que MongoDB est démarré (docker-compose up -d)")
+        print("  Vérifiez MONGO_URI et assurez-vous que MongoDB est démarré (docker compose up -d)")
         sys.exit(1)
 
     # Définir chaque requête avec ses infos pour la capture
