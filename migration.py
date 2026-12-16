@@ -37,7 +37,12 @@ from capture import OutputCapture, save_output_as_image
 # ═══════════════════════════════════════════════════════════════════════════
 
 # Connexion MongoDB
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:admin123@localhost:27017/")
+MONGO_URI = os.getenv("MONGO_URI")
+if not MONGO_URI:
+    raise SystemExit(
+        "MONGO_URI is missing. Copy .env.example to .env, configure it, "
+        "then export its variables before running this script."
+    )
 DATABASE_NAME = os.getenv("MONGO_DB", "ecommerce")
 
 # Répertoire des données sources
@@ -98,7 +103,7 @@ class EcommerceMigration:
 
     def connect(self) -> None:
         """Établit la connexion à MongoDB et vérifie la disponibilité."""
-        logger.info("Connexion à MongoDB : %s", self.mongo_uri)
+        logger.info("Connexion à MongoDB...")
         try:
             self.client = MongoClient(self.mongo_uri, serverSelectionTimeoutMS=5000)
             # Vérifie que le serveur est accessible
